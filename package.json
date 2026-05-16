@@ -1,0 +1,11 @@
+{
+  "name": "listenbrainz-sync",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "vercel:dev": "vercel dev"
+  },
+  "devDependencies": {
+    "vercel": "latest"
+  }
+}

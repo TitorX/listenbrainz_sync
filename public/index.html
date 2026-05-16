@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ListenBrainz Sync</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f4f5f7;
+      color: #1a1d23;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 2rem 1rem 4rem;
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid #dde1e7;
+      border-radius: 10px;
+      padding: 2rem;
+      width: 100%;
+      max-width: 560px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      height: fit-content;
+    }
+
+    h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; }
+    .subtitle { color: #6b7280; margin-top: 0.4rem; font-size: 0.9rem; }
+
+    .field { margin-top: 1.5rem; }
+    label { display: block; font-size: 0.875rem; font-weight: 600; margin-bottom: 0.4rem; }
+    input[type=text], input[type=password] {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid #dde1e7;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      background: #fafafa;
+      color: #1a1d23;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input:focus { border-color: #e86b25; background: #fff; }
+
+    .hint { font-size: 0.78rem; color: #6b7280; margin-top: 0.35rem; }
+    .hint a { color: #e86b25; text-decoration: none; }
+    .hint a:hover { text-decoration: underline; }
+
+    hr { border: none; border-top: 1px solid #dde1e7; margin: 1.75rem 0; }
+
+    h2 { font-size: 0.9rem; font-weight: 600; margin-bottom: 0.75rem; }
+
+    .url-row { display: flex; gap: 0.5rem; }
+    .url-display {
+      flex: 1;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid #dde1e7;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-family: "SF Mono", "Fira Code", monospace;
+      background: #fafafa;
+      color: #6b7280;
+      word-break: break-all;
+      line-height: 1.4;
+    }
+    .url-display.active { color: #1a1d23; }
+
+    button, a.btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.6rem 1rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.15s;
+    }
+    .btn-primary { background: #e86b25; color: #fff; }
+    .btn-primary:hover { background: #c95e1e; }
+    .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-outline { background: transparent; color: #1a1d23; border: 1px solid #dde1e7; }
+    .btn-outline:hover { background: #f4f5f7; }
+
+    .notice {
+      background: #fffbf2;
+      border: 1px solid #fde68a;
+      border-radius: 6px;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.8rem;
+      color: #92400e;
+      margin-top: 0.75rem;
+      line-height: 1.5;
+      display: none;
+    }
+
+    .actions { margin-top: 1rem; display: flex; justify-content: flex-end; }
+
+    .events { margin-top: 1.75rem; padding-top: 1.75rem; border-top: 1px solid #dde1e7; }
+    .events h3 {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #6b7280;
+      margin-bottom: 0.75rem;
+    }
+    .event-list { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; }
+    .event-list li { display: flex; align-items: flex-start; gap: 0.6rem; font-size: 0.85rem; }
+    .badge {
+      font-size: 0.7rem;
+      font-family: "SF Mono", "Fira Code", monospace;
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+      background: #f0f4ff;
+      color: #3b5bdb;
+      white-space: nowrap;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .event-desc { color: #6b7280; }
+    .rating-note {
+      display: block;
+      margin-top: 0.4rem;
+      padding: 0.5rem 0.65rem;
+      background: #f8f9fa;
+      border-left: 3px solid #dde1e7;
+      border-radius: 0 4px 4px 0;
+      font-size: 0.78rem;
+      line-height: 1.7;
+      color: #6b7280;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>🎵 ListenBrainz Sync</h1>
+    <p class="subtitle">Sync your Plex music listening history to ListenBrainz via webhooks.</p>
+
+    <div class="field">
+      <label for="token">ListenBrainz User Token</label>
+      <input id="token" type="password" placeholder="Paste your token here" autocomplete="off" spellcheck="false" />
+      <p class="hint">
+        Find your token at
+        <a href="https://listenbrainz.org/settings/" target="_blank" rel="noopener">listenbrainz.org/settings</a>
+      </p>
+    </div>
+
+    <div class="field">
+      <label for="ignored">Ignored Libraries</label>
+      <input id="ignored" type="text" placeholder="e.g. Audiobooks, Holiday Music, Karaoke" spellcheck="false" />
+      <p class="hint">
+        Comma-separated Plex library names to skip. Non-music libraries are already filtered automatically.
+      </p>
+    </div>
+
+    <hr />
+
+    <h2>Your Webhook URL</h2>
+    <div class="url-row">
+      <div class="url-display" id="url-display">Enter your token above to generate a URL</div>
+      <button class="btn-primary" id="copy-btn" disabled onclick="copyUrl()">Copy</button>
+    </div>
+    <div class="notice" id="notice">
+      ⚠️ This URL contains your ListenBrainz token — treat it like a password and don't share it publicly.
+    </div>
+
+    <div class="actions">
+      <a class="btn btn-outline" href="https://app.plex.tv/desktop#!/settings/webhooks" target="_blank" rel="noopener">
+        Open Plex Webhook Settings →
+      </a>
+    </div>
+
+    <div class="events">
+      <h3>What gets synced</h3>
+      <ul class="event-list">
+        <li><span class="badge">media.scrobble</span><span class="event-desc">Records a completed listen (played past 90%)</span></li>
+        <li><span class="badge">media.rate</span>
+          <span class="event-desc">
+            Submits feedback based on Plex's 0–10 internal rating scale (requires MusicBrainz metadata in your Plex library).<br>
+            <span class="rating-note">
+              Plex rating modes all map to 0–10 internally:<br>
+              &nbsp;• <b>1-star toggle</b> — off = 0, on = 10<br>
+              &nbsp;• <b>5 stars</b> — each star = ×2 (e.g. ★★★ = 6)<br>
+              &nbsp;• <b>5 stars + half</b> — 0.5 steps (e.g. ★★½ = 5)<br>
+              <b>0</b> → neutral &nbsp;|&nbsp; <b>1–4</b> → hate &nbsp;|&nbsp; <b>5–10</b> → love
+            </span>
+          </span>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    const tokenInput   = document.getElementById('token');
+    const ignoredInput = document.getElementById('ignored');
+    const urlDisplay   = document.getElementById('url-display');
+    const copyBtn      = document.getElementById('copy-btn');
+    const notice       = document.getElementById('notice');
+
+    let webhookUrl = '';
+
+    function update() {
+      const token   = tokenInput.value.trim();
+      const ignored = ignoredInput.value.trim();
+
+      if (!token) {
+        webhookUrl = '';
+        urlDisplay.textContent = 'Enter your token above to generate a URL';
+        urlDisplay.classList.remove('active');
+        copyBtn.disabled = true;
+        notice.style.display = 'none';
+        return;
+      }
+
+      const params = new URLSearchParams({ token });
+      if (ignored) params.set('ignore', ignored);
+      webhookUrl = `${location.origin}/api/webhook?${params}`;
+
+      urlDisplay.textContent = webhookUrl;
+      urlDisplay.classList.add('active');
+      copyBtn.disabled = false;
+      notice.style.display = 'block';
+    }
+
+    tokenInput.addEventListener('input', update);
+    ignoredInput.addEventListener('input', update);
+
+    async function copyUrl() {
+      if (!webhookUrl) return;
+      await navigator.clipboard.writeText(webhookUrl);
+      copyBtn.textContent = '✓ Copied';
+      setTimeout(() => { copyBtn.textContent = 'Copy'; }, 2000);
+    }
+  </script>
+</body>
+</html>
