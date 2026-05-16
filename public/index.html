@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ListenBrainz Sync</title>
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -103,7 +104,7 @@
       display: none;
     }
 
-    .actions { margin-top: 1rem; display: flex; justify-content: flex-end; }
+    .actions { margin-top: 1.25rem; display: flex; justify-content: center; }
 
     .events { margin-top: 1.75rem; padding-top: 1.75rem; border-top: 1px solid #dde1e7; }
     .events h3 {
@@ -143,7 +144,7 @@
 </head>
 <body>
   <div class="card">
-    <h1>🎵 ListenBrainz Sync</h1>
+    <h1><img src="/icon.svg" alt="" width="28" height="28" style="vertical-align:-5px;margin-right:8px;border-radius:6px;"> ListenBrainz Sync</h1>
     <p class="subtitle">Sync your Plex music listening history to ListenBrainz via webhooks.</p>
 
     <div class="field">
@@ -174,8 +175,8 @@
       ⚠️ This URL contains your ListenBrainz token — treat it like a password and don't share it publicly.
     </div>
 
-    <div class="actions">
-      <a class="btn btn-outline" href="https://app.plex.tv/desktop#!/settings/webhooks" target="_blank" rel="noopener">
+    <div class="actions" id="plex-action" style="display:none">
+      <a class="btn btn-primary" href="https://app.plex.tv/desktop#!/settings/webhooks" target="_blank" rel="noopener">
         Open Plex Webhook Settings →
       </a>
     </div>
@@ -206,6 +207,7 @@
     const urlDisplay   = document.getElementById('url-display');
     const copyBtn      = document.getElementById('copy-btn');
     const notice       = document.getElementById('notice');
+    const plexAction   = document.getElementById('plex-action');
 
     let webhookUrl = '';
 
@@ -219,6 +221,7 @@
         urlDisplay.classList.remove('active');
         copyBtn.disabled = true;
         notice.style.display = 'none';
+        plexAction.style.display = 'none';
         return;
       }
 
@@ -230,6 +233,7 @@
       urlDisplay.classList.add('active');
       copyBtn.disabled = false;
       notice.style.display = 'block';
+      plexAction.style.display = 'flex';
     }
 
     tokenInput.addEventListener('input', update);
